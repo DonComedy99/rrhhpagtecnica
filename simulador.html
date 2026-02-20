@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Simulator V10 | GitHub Pages Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'JetBrains Mono', monospace; background: #020617; color: #f8fafc; overflow-x: hidden; }
+        .folder { background: #1e293b; border: 2px solid #334155; box-shadow: 6px 6px 0px #000; position: relative; width: 95%; max-width: 400px; }
+        .stamp-effect { 
+            position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%) rotate(-20deg);
+            font-size: 2rem; font-weight: 900; border: 6px solid; padding: 10px; 
+            z-index: 40; display: none; pointer-events: none; opacity: 0.9;
+        }
+        .btn-disabled { opacity: 0.2; cursor: not-allowed !important; filter: grayscale(1); }
+        @keyframes pulse-blue { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+        .hint-card { animation: pulse-blue 2s infinite ease-in-out; }
+        .modal-interview { background: rgba(2, 6, 23, 0.98); backdrop-filter: blur(10px); }
+        .jd-box { background: rgba(30, 41, 59, 0.5); border: 1px solid #3b82f6; }
+        
+        #chatLog::-webkit-scrollbar { width: 4px; }
+        #chatLog::-webkit-scrollbar-thumb { background: #3b82f6; border-radius: 10px; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- HEADER -->
+    <header class="p-3 bg-slate-900 border-b border-slate-800 flex justify-between items-center sticky top-0 z-50">
+        <div class="flex items-center space-x-3">
+            <span class="text-[10px] text-blue-400 font-bold uppercase tracking-widest italic">Simulación R&S: Mendoza</span>
+            <div class="w-16 md:w-32 h-2 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
+                <div id="progresoBarra" class="h-full bg-blue-500 transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <span id="puntosDisplay" class="text-green-400 text-[10px] font-bold uppercase">PTS: 0</span>
+        </div>
+        <a href="index.html" class="text-[8px] border border-red-500 text-red-500 px-2 py-1 rounded uppercase font-bold hover:bg-red-500 hover:text-white transition">❌ Salir</a>
+    </header>
+
+    <main class="flex-1 flex flex-col items-center p-4 relative pt-6 md:pt-10">
+        
+        <!-- JD: PERFIL DE BÚSQUEDA -->
+        <div class="jd-box w-full max-w-2xl p-4 rounded-lg mb-8 text-[10px] md:text-xs">
+            <h2 class="text-blue-400 font-bold uppercase mb-2 border-b border-blue-900 pb-1 text-center">Perfil de Búsqueda #001</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-center md:text-left">
+                <div>
+                    <p><strong>PUESTO:</strong> Analista Jr. de Gestión Humana</p>
+                    <p><strong>REQUISITO:</strong> Estudiante de 2do año RRHH</p>
+                </div>
+                <div>
+                    <p><strong>ZONA:</strong> Residencia Las Heras / Mendoza (Excluyente)</p>
+                    <p><strong>ENFOQUE:</strong> Valor del capital humano</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="sello" class="stamp-effect"></div>
+
+        <!-- CARPETA CANDIDATO -->
+        <div class="folder p-6 rounded-sm mb-4 md:mb-8 mx-auto">
+            <div class="flex justify-between items-start mb-4">
+                <div>
+                    <h3 id="cvNombre" class="text-lg font-bold uppercase tracking-tighter truncate">---</h3>
+                    <p id="cvUbicacion" class="text-[10px] text-blue-400 font-bold uppercase"></p>
+                </div>
+                <div class="w-12 h-16 bg-slate-800 border-2 border-slate-700 flex items-center justify-center text-[8px] text-slate-600 uppercase">Foto_ID</div>
+            </div>
+            <div class="space-y-3 text-[10px] border-t border-slate-700 pt-4">
+                <p><span class="text-slate-500 font-bold uppercase tracking-widest">Estudios:</span> <br><span id="cvEdu" class="text-slate-200">---</span></p>
+                <p><span class="text-slate-500 font-bold uppercase tracking-widest">Experiencia:</span> <br><span id="cvExp" class="text-slate-200">---</span></p>
+            </div>
+        </div>
+
+        <!-- ACCIONES -->
+        <div class="relative flex flex-col items-center">
+            <div id="hintEntrevista" class="hint-card absolute -top-10 bg-blue-600 text-white text-[9px] px-3 py-1.5 rounded-lg font-bold shadow-xl z-20 whitespace-nowrap uppercase">
+                ▲ Inicia la entrevista aquí
+            </div>
+
+            <div class="flex space-x-8 z-10 mt-4">
+                <button id="btnRechazar" onclick="decidir(false)" class="btn-action btn-disabled flex flex-col items-center group">
+                    <div class="w-14 h-14 rounded-full border-2 border-red-500 flex items-center justify-center text-red-500 group-hover:bg-red-500 transition text-xl">✖</div>
+                    <span class="text-[9px] mt-2 text-red-500 font-bold uppercase">Rechazar</span>
+                </button>
+
+                <button id="btnEntrevistar" onclick="abrirEntrevista()" class="btn-action flex flex-col items-center group">
+                    <div class="w-14 h-14 rounded-full border-2 border-blue-500 flex items-center justify-center text-blue-500 bg-blue-500/10 transition text-xl">💬</div>
+                    <span class="text-[9px] mt-2 text-blue-500 font-bold uppercase">Entrevistar</span>
+                </button>
+
+                <button id="btnContratar" onclick="decidir(true)" class="btn-action btn-disabled flex flex-col items-center group">
+                    <div class="w-14 h-14 rounded-full border-2 border-green-500 flex items-center justify-center text-green-500 group-hover:bg-green-500 transition text-xl">✔</div>
+                    <span class="text-[9px] mt-2 text-green-500 font-bold uppercase">Contratar</span>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL ENTREVISTA -->
+    <div id="modalEntrevista" class="modal-interview fixed inset-0 z-[100] hidden flex-col p-6 overflow-y-auto">
+        <div class="max-w-md mx-auto w-full flex flex-col h-full md:h-auto md:max-h-[85vh] my-auto">
+            <h2 class="text-blue-400 font-bold text-xs uppercase mb-4 border-b border-blue-900 pb-2 italic tracking-widest">Módulo de Evaluación Conductual</h2>
+            
+            <div id="chatLog" class="flex-1 md:flex-none md:h-64 bg-black/50 border border-slate-800 rounded p-4 mb-4 text-[11px] overflow-y-auto space-y-3">
+                <p class="text-slate-600 italic text-center text-[9px]">Indague sobre formación y residencia en Mendoza...</p>
+            </div>
+
+            <div id="botonesPreguntas" class="space-y-2 mb-6"></div>
+
+            <button id="btnTerminarEntrevista" onclick="cerrarEntrevista()" class="hidden w-full bg-blue-600 text-white font-bold py-4 rounded-lg uppercase text-[10px] tracking-widest shadow-lg">
+                Finalizar Evaluación
+            </button>
+        </div>
+    </div>
+
+    <!-- PANTALLA FINAL -->
+    <div id="pantallaFinal" class="fixed inset-0 z-[200] bg-slate-950 flex items-center justify-center hidden p-6 text-center">
+        <div class="max-w-xs border border-blue-900 p-8 rounded-2xl bg-slate-900/40">
+            <h2 id="finalTitulo" class="text-5xl font-black mb-2 uppercase text-blue-500">NOTA: --</h2>
+            <h3 id="finalMensaje" class="text-xl font-bold mb-4">---</h3>
+            <p id="finalDesc" class="text-slate-400 text-[10px] mb-8 leading-relaxed"></p>
+            <a href="index.html" class="bg-blue-600 px-8 py-3 rounded-full font-bold uppercase text-[10px] hover:bg-blue-500 transition-all">Volver al Inicio</a>
+        </div>
+    </div>
+
+    <script>
+        let index = 0, puntaje = 0, preguntasRealizadas = 0;
+        const totalPreguntas = 3;
+
+        const candidatos = [
+            { 
+                nombre: "Ricardo Mollo", ciudad: "Guaymallén, Mendoza", edu: "2do año RRHH", exp: "Administrativo Bodega", match: true,
+                entrevista: [
+                    { q: "¿Cómo manejás el control de ausentismo?", a: "Mantengo planillas actualizadas y notifico de inmediato a supervisión." },
+                    { q: "¿Qué harías si un operario pide un adelanto?", a: "Verifico los límites legales y el saldo disponible antes de procesar." },
+                    { q: "¿Vivís cerca de Las Heras?", a: "Sí, resido en la zona, lo que me permite puntualidad total." }
+                ]
+            },
+            { 
+                nombre: "Romina Malaspina", ciudad: "Mendoza Capital", edu: "Influencer / Ventas", exp: "Promotora", match: false,
+                entrevista: [
+                    { q: "¿Cómo usarías tus redes en el puesto?", a: "Podría subir contenido del día a día para ganar alcance personal." },
+                    { q: "¿Te molestaría hacer archivo físico?", a: "Prefiero tareas dinámicas; el archivo me resulta un poco tedioso." },
+                    { q: "¿Manejás la Ley 20.744?", a: "Conozco lo básico, pero suelo consultar todo con especialistas externos." }
+                ]
+            },
+            { 
+                nombre: "Enzo Pérez", ciudad: "Maipú, Mendoza", edu: "2do año RRHH (IES Las Heras)", exp: "Pasante Administrativo", match: true,
+                entrevista: [
+                    { q: "¿Qué técnica de selección aplicás?", a: "Me enfoco en entrevistas por competencias para predecir desempeño." },
+                    { q: "¿Cómo mediás en un conflicto?", a: "Uso la escucha activa para encontrar soluciones que mejoren el clima." },
+                    { q: "¿Por qué elegiste esta carrera?", a: "Porque el talento humano es el diferencial competitivo de toda empresa." }
+                ]
+            },
+            { 
+                nombre: "Carla Peterson", ciudad: "San Luis (Mudanza reciente)", edu: "Secundario Técnico", exp: "Cajera Comercial", match: false,
+                entrevista: [
+                    { q: "¿Por qué dejaste tu último empleo?", a: "Buscaba nuevas experiencias en Mendoza, un cambio de entorno." },
+                    { q: "¿Cómo manejás la distancia al trabajo?", a: "Si el sueldo es bueno, no tengo problema con el tiempo de viaje." },
+                    { q: "¿Qué sistemas de gestión usás?", a: "Tengo experiencia en sistemas de facturación y cobro rápido." }
+                ]
+            }
+        ];
+
+        function cargarCandidato() {
+            if (index >= candidatos.length) { mostrarResultados(); return; }
+            preguntasRealizadas = 0;
+            let c = candidatos[index];
+            document.getElementById('cvNombre').innerText = c.nombre;
+            document.getElementById('cvUbicacion').innerText = c.ciudad;
+            document.getElementById('cvEdu').innerText = c.edu;
+            document.getElementById('cvExp').innerText = c.exp;
+            document.getElementById('sello').style.display = 'none';
+            document.getElementById('hintEntrevista').style.display = 'block';
+            document.getElementById('btnContratar').classList.add("btn-disabled");
+            document.getElementById('btnRechazar').classList.add("btn-disabled");
+            document.getElementById('btnTerminarEntrevista').classList.add("hidden");
+            document.getElementById('chatLog').innerHTML = '';
+            actualizarUI();
+            cargarPreguntas();
+        }
+
+        function abrirEntrevista() {
+            document.getElementById('hintEntrevista').style.display = 'none';
+            document.getElementById('modalEntrevista').classList.remove('hidden');
+            document.getElementById('modalEntrevista').classList.add('flex');
+        }
+
+        function cargarPreguntas() {
+            const container = document.getElementById('botonesPreguntas');
+            container.innerHTML = '';
+            const c = candidatos[index];
+
+            c.entrevista.forEach((item, idx) => {
+                let b = document.createElement('button');
+                b.className = "w-full text-left p-3 bg-slate-800 border border-slate-700 rounded text-[9px] hover:bg-blue-900 transition";
+                b.innerText = item.q;
+                b.onclick = function() {
+                    const log = document.getElementById('chatLog');
+                    log.innerHTML += `<p class="text-blue-400">YO: ${item.q}</p>`;
+                    setTimeout(() => {
+                        log.innerHTML += `<p class="text-green-400 italic">POSTULANTE: ${item.a}</p>`;
+                        log.scrollTop = log.scrollHeight;
+                        this.remove(); 
+                        preguntasRealizadas++;
+                        if(preguntasRealizadas >= totalPreguntas) {
+                            document.getElementById('btnTerminarEntrevista').classList.remove('hidden');
+                        }
+                    }, 400);
+                };
+                container.appendChild(b);
+            });
+        }
+
+        function cerrarEntrevista() {
+            document.getElementById('modalEntrevista').classList.add('hidden');
+            document.getElementById('btnContratar').classList.remove("btn-disabled");
+            document.getElementById('btnRechazar').classList.remove("btn-disabled");
+        }
+
+        function decidir(v) {
+            if(document.getElementById('btnContratar').classList.contains('btn-disabled')) return;
+            const c = candidatos[index], s = document.getElementById('sello');
+            if(v === c.match) { puntaje += 25; s.innerText = v?"CONTRATADO":"RECHAZADO"; s.style.color="#22c55e"; s.style.borderColor="#22c55e"; }
+            else { puntaje -= 15; s.innerText = "ERROR_GESTOR"; s.style.color="#ef4444"; s.style.borderColor="#ef4444"; }
+            s.style.display = 'block';
+            document.getElementById('puntosDisplay').innerText = "PUNTOS: " + puntaje;
+            setTimeout(() => { index++; cargarCandidato(); }, 1200);
+        }
+
+        function mostrarResultados() {
+            document.getElementById('pantallaFinal').classList.remove('hidden');
+            const tit = document.getElementById('finalTitulo'), msg = document.getElementById('finalMensaje'), desc = document.getElementById('finalDesc');
+            let nota = 1;
+            if(puntaje >= 100) { nota = 10; tit.style.color = "#22c55e"; msg.innerText = "¡Excelente!"; desc.innerText = "Demostraste excelencia absoluta para la Tecnicatura en RRHH. Perfil listo para Mendoza."; }
+            else if(puntaje >= 50) { nota = 6; tit.style.color = "#facc15"; msg.innerText = "Podrías mejorar..."; desc.innerText = "Aprobado, pero algunos perfiles de selección no eran los indicados."; }
+            else { nota = 1; tit.style.color = "#ef4444"; msg.innerText = "Has perdido...."; desc.innerText = "Las malas decisiones han afectado la cultura empresarial. Repasá la teoría."; }
+            tit.innerText = "NOTA: " + nota;
+        }
+
+        function actualizarUI() {
+            document.getElementById('progresoBarra').style.width = (index / candidatos.length) * 100 + "%";
+        }
+
+        window.onload = cargarCandidato;
+    </script>
+</body>
+</html>

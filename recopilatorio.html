@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recopilatorio RRHH | Gestión Superior</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    
+    <style>
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background: radial-gradient(circle at top, #1e293b 0%, #0f172a 70%);
+            color: #e2e8f0; 
+            min-height: 100vh;
+        }
+
+        .tech-font { font-family: 'JetBrains Mono', monospace; }
+
+        .glass-bubble {
+            background: rgba(30, 41, 59, 0.4);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .glass-bubble:hover {
+            border-color: #3b82f6;
+            box-shadow: 0 0 25px rgba(59, 130, 246, 0.15);
+            transform: translateY(-3px);
+        }
+
+        .drive-container { 
+            border: 1px solid #1e293b; 
+            border-radius: 12px; 
+            overflow: hidden; 
+        }
+
+        .back-button {
+            background: rgba(59,130,246,0.1);
+            border: 1px solid rgba(59,130,246,0.3);
+            backdrop-filter: blur(6px);
+            transition: all 0.3s ease;
+        }
+
+        .back-button:hover {
+            background: rgba(59,130,246,0.2);
+            box-shadow: 0 0 15px rgba(59,130,246,0.4);
+            transform: translateX(-4px);
+        }
+    </style>
+</head>
+
+<body class="p-6 md:p-12">
+
+    <!-- Botón mejorado volver al inicio -->
+    <a href="index.html" class="inline-flex items-center px-4 py-2 mb-10 rounded-full tech-font text-xs tracking-widest text-blue-400 back-button">
+        <span class="mr-2 text-lg">←</span> VOLVER_AL_INICIO
+    </a>
+
+    <header class="mb-12 border-l-4 border-blue-500 pl-6">
+        <h1 class="text-3xl font-bold mb-2">Biblioteca Virtual & Centro de Datos</h1>
+        <p class="text-slate-400 tech-font text-xs uppercase tracking-widest">
+            Tecnicatura Superior en Gestión de Recursos Humanos
+        </p>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <div class="lg:col-span-2 space-y-6">
+            <h2 class="text-xl font-semibold flex items-center">
+                <span class="mr-3">📂</span> Material de la Cátedra
+            </h2>
+
+            <div class="drive-container bg-slate-900 h-[600px] relative">
+                <iframe src="https://drive.google.com/embeddedfolderview?id=1dZ9stSD-2HLtjdTzOcffHvzOxcKj9BYX#grid" 
+                        width="100%" height="100%" frameborder="0"></iframe>
+            </div>
+
+            <p class="text-xs text-slate-500 tech-font">
+                Nota: Acceso directo a documentos y apuntes oficiales del programa.
+            </p>
+        </div>
+
+        <div class="space-y-6">
+            <h2 class="text-xl font-semibold flex items-center">
+                <span class="mr-3">💡</span> Conceptos Clave
+            </h2>
+
+            <div class="glass-bubble p-6">
+                <h3 class="text-blue-400 font-bold mb-3 tech-font text-sm uppercase">
+                    Ley de Contrato de Trabajo 20.744
+                </h3>
+                <p class="text-sm text-slate-300 leading-relaxed">
+                    Es el eje central de la gestión en Argentina. Establece el 
+                    <strong>Principio Protector</strong> como base, asegurando que ante cualquier duda 
+                    se aplique la norma más favorable al trabajador (Art. 9).
+                </p>
+            </div>
+
+            <div class="glass-bubble p-6 border-l-4 border-l-blue-500">
+                <h3 class="text-blue-400 font-bold mb-3 tech-font text-sm uppercase">
+                    El Nuevo Paradigma
+                </h3>
+                <p class="text-sm text-slate-300 leading-relaxed">
+                    Hoy las empresas exitosas centran su estrategia en el 
+                    <strong>Valor Humano</strong>. Los colaboradores ya no son 
+                    "recursos", sino actores clave cuya motivación e integración 
+                    definen el éxito organizacional.
+                </p>
+            </div>
+
+            <div class="glass-bubble p-6">
+                <h3 class="text-green-400 font-bold mb-3 tech-font text-sm uppercase">
+                    Matriz de Habilidades
+                </h3>
+                <div class="space-y-3 text-xs">
+                    <div class="bg-slate-800/50 p-3 rounded-lg">
+                        <span class="block font-bold text-white mb-1">Duras (Hard Skills)</span>
+                        Conocimientos técnicos: liquidación de sueldos, leyes laborales, 
+                        manejo de software y Excel.
+                    </div>
+                    <div class="bg-slate-800/50 p-3 rounded-lg">
+                        <span class="block font-bold text-white mb-1">Blandas (Soft Skills)</span>
+                        Competencias sociales: empatía, liderazgo, comunicación asertiva 
+                        y resolución de conflictos.
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-bubble p-6">
+                <h3 class="text-purple-400 font-bold mb-3 tech-font text-sm uppercase">
+                    Glosario de Gestión
+                </h3>
+                <div class="flex flex-wrap gap-2">
+                    <span class="bg-slate-800 text-[10px] px-2 py-1 rounded border border-slate-700">#CULTURA</span>
+                    <span class="bg-slate-800 text-[10px] px-2 py-1 rounded border border-slate-700">#INDUCCIÓN</span>
+                    <span class="bg-slate-800 text-[10px] px-2 py-1 rounded border border-slate-700">#CLIMA_LABORAL</span>
+                    <span class="bg-slate-800 text-[10px] px-2 py-1 rounded border border-slate-700">#CAPACITACIÓN</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+</html>
