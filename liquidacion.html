@@ -3,194 +3,158 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Terminal de Liquidación | HR-System</title>
+    <title>Terminal de Liquidación Pro | HR-System</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
     <style>
-        body { 
-            font-family: 'JetBrains Mono', monospace; 
-            background-color: #050505; 
-            color: #00ff41;
-            overflow-x: hidden;
-        }
-        .retro-container {
-            border: 4px solid #1a1a1a;
-            box-shadow: 0 0 20px rgba(0, 255, 65, 0.2);
-            background: #0a0a0a;
-        }
-        .typewriter {
-            overflow: hidden;
-            border-right: .15em solid #00ff41;
-            white-space: pre-wrap;
-            margin: 0 auto;
-            letter-spacing: .1em;
-            animation: blink-caret .75s step-end infinite;
-        }
-        @keyframes blink-caret { 
-            from, to { border-color: transparent } 
-            50% { border-color: #00ff41 } 
-        }
-        
-        input, select {
-            background: #111;
-            border: 1px solid #00ff41;
-            color: #00ff41;
-            padding: 10px;
-            outline: none;
-        }
-        input:focus { 
-            box-shadow: 0 0 10px rgba(0, 255, 65, 0.5); 
-        }
-        
-        .btn-process {
-            background: #00ff41;
-            color: #000;
-            font-weight: bold;
-            transition: all 0.3s;
-        }
-        .btn-process:hover {
-            background: #008f11;
-            box-shadow: 0 0 20px #00ff41;
-        }
+        body { font-family: 'JetBrains Mono', monospace; background-color: #050505; color: #00ff41; overflow-x: hidden; }
+        .retro-container { border: 2px solid #1a1a1a; box-shadow: 0 0 20px rgba(0, 255, 65, 0.1); background: #0a0a0a; }
+        input, select { background: #111; border: 1px solid #00ff41; color: #00ff41; padding: 10px; outline: none; transition: 0.3s; }
+        input:focus { box-shadow: 0 0 10px rgba(0, 255, 65, 0.5); }
+        .btn-process { background: #00ff41; color: #000; font-weight: bold; transition: all 0.3s; cursor: pointer; }
+        .btn-process:hover { background: #008f11; box-shadow: 0 0 20px #00ff41; }
+        .paper-manual { background: #fdfdfd; color: #1a1a1a; transform: rotate(0.5deg); }
     </style>
 </head>
 <body class="p-4 md:p-10 flex flex-col items-center">
 
-    <a href="index.html" class="text-green-400 text-sm mb-6 self-start">← Volver al Inicio</a>
+    <a href="index.html" class="text-green-500 text-xs mb-6 self-start hover:underline">← VOLVER_AL_NUCLEO</a>
 
-    <div class="w-full max-w-4xl mb-6 flex justify-between items-end border-b border-green-900 pb-2 text-xs">
-        <div>MODO: LIQUIDACIÓN_TOTAL_V2.0</div>
-        <div>USUARIO: GESTOR_RRHH_MENDOZA</div>
+    <div class="w-full max-w-5xl mb-6 flex justify-between items-end border-b border-green-900 pb-2 text-[10px] uppercase">
+        <div>SISTEMA: LIQUIDACIÓN_ESTRATÉGICA_LCT</div>
+        <div>MENDOZA_LAB_STUDENT</div>
     </div>
 
-    <div class="retro-container w-full max-w-4xl p-8 rounded-lg">
-        <h1 class="text-2xl mb-8 border-b border-green-900 pb-4 uppercase tracking-tighter">
-            Estación de Cálculo Salarial
+    <div class="retro-container w-full max-w-5xl p-6 md:p-10 rounded-lg">
+        <h1 class="text-xl md:text-2xl mb-8 border-l-4 border-green-500 pl-4 uppercase tracking-tighter">
+            Calculador de Haberes Complejos
         </h1>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
             
             <div class="space-y-6">
                 <div>
-                    <label class="block mb-2 text-sm uppercase">
-                        Seleccione Tipo de Operación:
-                    </label>
-                    <select id="tipoLiquidacion" class="w-full rounded">
-                        <option value="mensual">Sueldo Mensual (Bruto a Neto)</option>
-                        <option value="sac">S.A.C. (Aguinaldo)</option>
-                        <option value="vacaciones">Plus Vacacional</option>
+                    <label class="block mb-2 text-xs uppercase text-slate-500">Tipo de Proceso:</label>
+                    <select id="tipoLiquidacion" onchange="alternarCampos()" class="w-full rounded text-sm">
+                        <option value="mensual">Sueldo Mensual (Neto)</option>
+                        <option value="vacaciones">Plus Vacacional (Divisor 25)</option>
                         <option value="final">Liquidación Final (Renuncia)</option>
                     </select>
                 </div>
 
                 <div>
-                    <label class="block mb-2 text-sm uppercase">
-                        Remuneración Bruta (ARS):
-                    </label>
-                    <input type="number" id="montoBruto" placeholder="Ej: 500000" class="w-full rounded text-lg">
+                    <label class="block mb-2 text-xs uppercase text-slate-500">Sueldo Bruto habitual (ARS):</label>
+                    <input type="number" id="montoBruto" placeholder="0.00" class="w-full rounded text-lg">
                 </div>
 
-                <button onclick="procesarLiquidacion()" 
-                        class="btn-process w-full py-4 rounded uppercase tracking-widest">
-                    Ejecutar Algoritmo
+                <div id="campoVacaciones" class="hidden animate-pulse">
+                    <label class="block mb-2 text-xs uppercase text-green-400">Días de Vacaciones Gozadas:</label>
+                    <input type="number" id="diasVac" placeholder="Ej: 14" class="w-full rounded border-green-400">
+                </div>
+
+                <div id="campoFinal" class="hidden space-y-4">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block mb-2 text-[9px] uppercase">Días trabajados mes salida:</label>
+                            <input type="number" id="diasMes" placeholder="1-30" class="w-full rounded">
+                        </div>
+                        <div>
+                            <label class="block mb-2 text-[9px] uppercase">Días trabajados en semestre:</label>
+                            <input type="number" id="diasSemestre" placeholder="1-182" class="w-full rounded">
+                        </div>
+                    </div>
+                </div>
+
+                <button onclick="procesar()" class="btn-process w-full py-4 rounded uppercase tracking-widest text-sm">
+                    EJECUTAR_ALGORITMO
                 </button>
             </div>
 
-            <div id="pantallaSalida" 
-                 class="bg-black border border-green-900 p-6 min-h-[300px] rounded relative overflow-hidden">
-                <div id="textoSalida" class="text-sm leading-relaxed">
-                    Esperando entrada de datos...
-                </div>
-                <div class="absolute inset-0 pointer-events-none opacity-10 
-                    bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%),
-                    linear-gradient(90deg,rgba(255,0,0,0.06),
-                    rgba(0,255,0,0.02),rgba(0,0,255,0.06))] 
-                    bg-[length:100%_2px,3px_100%]">
+            <div class="bg-black border border-green-900 p-6 rounded shadow-inner flex flex-col">
+                <div id="pantallaSalida" class="text-[11px] leading-loose font-mono">
+                    <span class="opacity-40">> SISTEMA INICIALIZADO... ESPERANDO PARÁMETROS.</span>
                 </div>
             </div>
-
         </div>
     </div>
 
-    <div id="explicacionManual" 
-         class="mt-10 w-full max-w-4xl bg-white text-black p-8 rounded shadow-2xl 
-         hidden transform rotate-1">
-        <h2 class="text-xl font-bold border-b-2 border-black mb-4">
-            MEMORIA DE CÁLCULO (PROCEDIMIENTO MANUAL)
+    <div id="manual" class="paper-manual mt-12 w-full max-w-5xl p-8 rounded shadow-2xl hidden mb-10">
+        <h2 class="text-lg font-bold border-b-2 border-black mb-6 uppercase italic">
+            Memoria de Cálculo LCT - Auditoría Interna
         </h2>
-        <div id="detalleManual" class="space-y-4 font-mono text-sm"></div>
-        <div class="mt-6 pt-4 border-t border-dashed border-gray-400 
-                    text-center text-xs text-gray-500">
-            DOCUMENTO PARA FINES ACADÉMICOS - TECNICATURA RRHH
-        </div>
+        <div id="detalleManual" class="space-y-6 text-xs md:text-sm font-sans text-slate-800"></div>
     </div>
 
 <script>
-function procesarLiquidacion() {
+function alternarCampos() {
+    const tipo = document.getElementById('tipoLiquidacion').value;
+    document.getElementById('campoVacaciones').classList.toggle('hidden', tipo !== 'vacaciones');
+    document.getElementById('campoFinal').classList.toggle('hidden', tipo !== 'final');
+}
+
+function procesar() {
     const bruto = parseFloat(document.getElementById('montoBruto').value);
     const tipo = document.getElementById('tipoLiquidacion').value;
-    const salida = document.getElementById('textoSalida');
-    const manual = document.getElementById('explicacionManual');
+    const pantalla = document.getElementById('pantallaSalida');
+    const manual = document.getElementById('manual');
     const detalle = document.getElementById('detalleManual');
 
-    if (!bruto || bruto <= 0) return alert("Ingrese monto válido");
+    if (!bruto || bruto <= 0) return alert("Error: Ingrese Remuneración Bruta");
 
-    salida.innerHTML = "PROCESANDO...";
-    manual.classList.add('hidden');
-
+    pantalla.innerHTML = "> ANALIZANDO CONCEPTOS...<br>> CALCULANDO PROPORCIONALES...";
+    
     setTimeout(() => {
+        let htmlPantalla = "";
+        let htmlManual = "";
 
-        let jubilacion = bruto * 0.11;
-        let obraSocial = bruto * 0.03;
-        let ley = bruto * 0.03;
-        let totalRet = jubilacion + obraSocial + ley;
-        let neto = bruto - totalRet;
+        // Constantes de retención
+        const retJub = bruto * 0.11;
+        const retOS = bruto * 0.03;
+        const retLey = bruto * 0.03;
+        const totalRet = retJub + retOS + retLey;
 
-        salida.innerHTML = `
-<div class="typewriter">
-> RESULTADO OBTENIDO:
---------------------------
-BRUTO: $${bruto.toLocaleString()}
-RETENCIONES: $${totalRet.toLocaleString()}
-NETO FINAL: $${neto.toLocaleString()}
---------------------------
-SISTEMA LISTO.
-</div>`;
+        if (tipo === 'mensual') {
+            const neto = bruto - totalRet;
+            htmlPantalla = `> SUELDO MENSUAL NETO: $${neto.toLocaleString()}<br>> RETENCIONES: $${totalRet.toLocaleString()}`;
+            htmlManual = `<p><b>1. Sueldo Neto:</b> Se restan los aportes (11% Jub, 3% OS, 3% Ley 19.032) sobre el Bruto.</p>`;
+        
+        } else if (tipo === 'vacaciones') {
+            const diasVac = parseInt(document.getElementById('diasVac').value) || 0;
+            const valorDiaNormal = bruto / 30;
+            const valorDiaVac = bruto / 25; // LA CLAVE TÉCNICA
+            const plusPorDia = valorDiaVac - valorDiaNormal;
+            const plusTotal = plusPorDia * diasVac;
+            
+            htmlPantalla = `> PLUS VACACIONAL TOTAL: $${plusTotal.toLocaleString()}<br>> DIFERENCIA POR DÍA: $${plusPorDia.toFixed(2)}`;
+            htmlManual = `
+                <p><b>Ajuste Divisor 25:</b> Según la LCT, las vacaciones se liquidan dividiendo el sueldo por 25, no por 30.</p>
+                <p><b>Fórmula:</b> ($${bruto} / 25) - ($${bruto} / 30) = $${plusPorDia.toFixed(2)} de "plus" por cada día de licencia.</p>
+                <p><b>Total Plus:</b> $${plusPorDia.toFixed(2)} x ${diasVac} días = $${plusTotal.toFixed(2)}.</p>
+            `;
 
-        manual.classList.remove('hidden');
+        } else if (tipo === 'final') {
+            const diasM = parseInt(document.getElementById('diasMes').value) || 0;
+            const diasS = parseInt(document.getElementById('diasSemestre').value) || 0;
+            
+            // SAC Proporcional
+            const sacProp = (bruto / 2) * (diasS / 182.5);
+            // Sueldo Proporcional
+            const sueldoProp = (bruto / 30) * diasM;
+            const totalFinal = sacProp + sueldoProp;
 
-        let explicacionHTML = "";
-
-        if(tipo === 'mensual') {
-            explicacionHTML = `
-<p><strong>Paso 1:</strong> Identificar Sueldo Bruto Remunerativo ($${bruto}).</p>
-<p><strong>Paso 2:</strong> Calcular Aportes de Ley (17% Total):</p>
-<ul class="ml-6">
-<li>- Jubilación (11%): $${jubilacion.toFixed(2)}</li>
-<li>- Obra Social (3%): $${obraSocial.toFixed(2)}</li>
-<li>- Ley 19.032 (3%): $${ley.toFixed(2)}</li>
-</ul>
-<p><strong>Paso 3:</strong> Restar retenciones al bruto:
-$${bruto} - $${totalRet.toFixed(2)} =
-<strong>$${neto.toFixed(2)}</strong></p>`;
-
-        } else if(tipo === 'sac') {
-
-            const sac = bruto / 2;
-
-            explicacionHTML = `
-<p><strong>Cálculo de S.A.C. (Aguinaldo):</strong></p>
-<p>Fórmula: (Mejor Remuneración / 2)</p>
-<p>Operación: $${bruto} / 2 =
-<strong>$${sac.toFixed(2)} (Bruto SAC)</strong></p>
-<p><em>*Nota: A este valor se le deben aplicar las mismas retenciones del 17%.</em></p>`;
+            htmlPantalla = `> LIQUIDACIÓN DE SALIDA (RENUNCIA)<br>> SUELDO PROP: $${sueldoProp.toLocaleString()}<br>> SAC PROP: $${sacProp.toLocaleString()}<br>> TOTAL BRUTO: $${totalFinal.toLocaleString()}`;
+            htmlManual = `
+                <p><b>1. Sueldo Proporcional:</b> Días trabajados del mes de baja ($${bruto} / 30 * ${diasM}).</p>
+                <p><b>2. SAC Proporcional:</b> El aguinaldo se paga según los días del semestre trabajados. Fórmula: (Medio Sueldo * ${diasS} / 182.5).</p>
+                <p><i>Nota: En una liquidación real también se deben sumar las Vacaciones No Gozadas con el divisor 25.</i></p>
+            `;
         }
 
-        detalle.innerHTML = explicacionHTML;
-
+        pantalla.innerHTML = `----------------------------------<br>${htmlPantalla}<br>----------------------------------<br>> PROCESO FINALIZADO.`;
+        detalle.innerHTML = htmlManual;
+        manual.classList.remove('hidden');
     }, 800);
 }
 </script>
-
 </body>
 </html>
